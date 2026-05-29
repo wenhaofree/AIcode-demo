@@ -1,0 +1,2569 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AIGravity Copy - 极速AI文案生成与灵感引擎</title>
+
+    <!-- Modern Typography from Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap"
+        rel="stylesheet">
+
+    <style>
+        /* ==========================================================================
+           1. DESIGN SYSTEM & ROOT TOKENS
+           ========================================================================== */
+        :root {
+            /* Harmonious HSL Tailored Colors */
+            --hue-primary: 262;
+            /* Violet */
+            --hue-secondary: 221;
+            /* Indigo / Royal Blue */
+            --hue-accent: 322;
+            /* Pink-Magenta Accent */
+
+            --primary: hsl(var(--hue-primary), 83%, 58%);
+            --primary-light: hsl(var(--hue-primary), 90%, 75%);
+            --primary-dark: hsl(var(--hue-primary), 80%, 45%);
+            --primary-glow: rgba(139, 92, 246, 0.4);
+
+            --secondary: hsl(var(--hue-secondary), 83%, 53%);
+            --secondary-light: hsl(var(--hue-secondary), 90%, 70%);
+            --secondary-glow: rgba(59, 130, 246, 0.3);
+
+            --accent: hsl(var(--hue-accent), 85%, 60%);
+
+            /* Clean & Modern Light Palette with subtle tech feel */
+            --bg-body: #f8fafc;
+            --bg-gradient: radial-gradient(circle at 10% 20%, rgba(243, 239, 255, 0.8) 0%, rgba(235, 242, 255, 0.8) 50%, rgba(248, 250, 252, 1) 100%);
+            --bg-card: rgba(255, 255, 255, 0.85);
+            --bg-card-hover: rgba(255, 255, 255, 0.95);
+            --bg-nav: rgba(255, 255, 255, 0.75);
+            --bg-input: #f1f5f9;
+
+            /* Neutral text colours (Slate family) */
+            --text-primary: #0f172a;
+            /* Slate 900 */
+            --text-secondary: #475569;
+            /* Slate 600 */
+            --text-muted: #64748b;
+            /* Slate 500 */
+            --text-light: #94a3b8;
+            /* Slate 400 */
+            --border-color: rgba(226, 232, 240, 0.8);
+            /* Slate 200 */
+            --border-hover: rgba(139, 92, 246, 0.25);
+
+            /* Shadows & Blur (Glassmorphism) */
+            --shadow-sm: 0 2px 8px -1px rgba(15, 23, 42, 0.04);
+            --shadow-md: 0 12px 30px -10px rgba(15, 23, 42, 0.08);
+            --shadow-lg: 0 25px 50px -12px rgba(15, 23, 42, 0.12);
+            --shadow-glow: 0 15px 30px -5px var(--primary-glow);
+            --shadow-nav: 0 4px 30px rgba(15, 23, 42, 0.03);
+
+            --glass-blur: 16px;
+            --radius-lg: 24px;
+            --radius-md: 16px;
+            --radius-sm: 10px;
+            --transition-smooth: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+
+            /* Custom Container Max Width */
+            --container-width: 1200px;
+        }
+
+        /* Dark Mode Media Hook */
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg-body: #09090b;
+                --bg-gradient: radial-gradient(circle at 10% 20%, rgba(17, 12, 34, 0.95) 0%, rgba(9, 13, 26, 0.95) 60%, rgba(9, 9, 11, 1) 100%);
+                --bg-card: rgba(18, 18, 24, 0.7);
+                --bg-card-hover: rgba(24, 24, 35, 0.85);
+                --bg-nav: rgba(9, 9, 11, 0.75);
+                --bg-input: #1e1e24;
+                --text-primary: #f8fafc;
+                --text-secondary: #cbd5e1;
+                --text-muted: #94a3b8;
+                --text-light: #64748b;
+                --border-color: rgba(255, 255, 255, 0.08);
+                --border-hover: rgba(139, 92, 246, 0.4);
+                --shadow-sm: 0 2px 8px -1px rgba(0, 0, 0, 0.5);
+                --shadow-md: 0 12px 30px -10px rgba(0, 0, 0, 0.6);
+                --shadow-lg: 0 25px 50px -12px rgba(0, 0, 0, 0.8);
+            }
+        }
+
+        /* ==========================================================================
+           2. RESET & GLOBAL STYLES
+           ========================================================================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            outline: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg-body);
+            background-image: var(--bg-gradient);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        li {
+            list-style: none;
+        }
+
+        /* Layout Grid System */
+        .container {
+            width: 100%;
+            max-width: var(--container-width);
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        .section-header {
+            text-align: center;
+            max-width: 680px;
+            margin: 0 auto 60px auto;
+        }
+
+        .section-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: linear-gradient(90deg, rgba(139, 92, 246, 0.1), rgba(59, 130, 246, 0.1));
+            border: 1px solid rgba(139, 92, 246, 0.2);
+            padding: 6px 16px;
+            border-radius: 50px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 16px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .section-title {
+            font-size: 32px;
+            font-weight: 800;
+            line-height: 1.3;
+            letter-spacing: -0.5px;
+            margin-bottom: 16px;
+            color: var(--text-primary);
+        }
+
+        .section-desc {
+            font-size: 16px;
+            color: var(--text-secondary);
+        }
+
+        /* Gradient Highlight text helper */
+        .gradient-text {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 50%, var(--secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Premium Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 14px 28px;
+            border-radius: var(--radius-md);
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            border: 1px solid transparent;
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            box-shadow: var(--shadow-glow);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 20px 40px -5px rgba(139, 92, 246, 0.5);
+            filter: brightness(1.05);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: var(--bg-card);
+            border-color: var(--border-color);
+            color: var(--text-primary);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            border-color: var(--border-hover);
+            background: var(--bg-card-hover);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-secondary:active {
+            transform: translateY(0);
+        }
+
+        /* ==========================================================================
+           3. STICKY NAVIGATION BAR
+           ========================================================================== */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 76px;
+            background: var(--bg-nav);
+            backdrop-filter: blur(var(--glass-blur));
+            -webkit-backdrop-filter: blur(var(--glass-blur));
+            border-bottom: 1px solid var(--border-color);
+            z-index: 1000;
+            box-shadow: var(--shadow-nav);
+            transition: var(--transition-smooth);
+        }
+
+        .navbar-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 100%;
+        }
+
+        /* Brand Logo Design */
+        .brand-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--text-primary);
+            letter-spacing: -0.5px;
+        }
+
+        .logo-icon {
+            position: relative;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            box-shadow: 0 4px 10px rgba(139, 92, 246, 0.3);
+        }
+
+        .logo-text span {
+            font-weight: 400;
+            color: var(--text-secondary);
+        }
+
+        /* Nav links */
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 32px;
+        }
+
+        .nav-link {
+            font-size: 14.5px;
+            font-weight: 550;
+            color: var(--text-secondary);
+            transition: var(--transition-smooth);
+            position: relative;
+            padding: 8px 0;
+        }
+
+        .nav-link:hover {
+            color: var(--primary);
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            transition: var(--transition-smooth);
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        /* CTA on Nav */
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .nav-btn {
+            padding: 10px 20px;
+            font-size: 13.5px;
+            border-radius: var(--radius-sm);
+        }
+
+        /* Mobile Nav Toggle */
+        .menu-toggle {
+            display: none;
+            background: transparent;
+            border: none;
+            font-size: 24px;
+            color: var(--text-primary);
+            cursor: pointer;
+        }
+
+        /* ==========================================================================
+           4. HERO SECTION (High impact, Modern split visual)
+           ========================================================================== */
+        .hero {
+            padding: 160px 0 100px 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            top: -100px;
+            right: -100px;
+            background: radial-gradient(circle, rgba(139, 92, 246, 0.15) 0%, transparent 70%);
+            z-index: -1;
+        }
+
+        .hero::after {
+            content: '';
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            bottom: -200px;
+            left: -200px;
+            background: radial-gradient(circle, rgba(59, 130, 246, 0.12) 0%, transparent 70%);
+            z-index: -1;
+        }
+
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 60px;
+            align-items: center;
+        }
+
+        /* Hero Text Area */
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(90deg, rgba(139, 92, 246, 0.08), rgba(236, 72, 153, 0.08));
+            border: 1px solid rgba(139, 92, 246, 0.15);
+            padding: 6px 14px;
+            border-radius: 50px;
+            font-size: 13.5px;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 24px;
+            animation: pulse-badge 2s infinite ease-in-out;
+        }
+
+        .hero-badge span.pulse-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent);
+            box-shadow: 0 0 8px var(--accent);
+        }
+
+        .hero-title {
+            font-size: 48px;
+            font-weight: 800;
+            line-height: 1.2;
+            letter-spacing: -1.5px;
+            margin-bottom: 24px;
+            color: var(--text-primary);
+        }
+
+        .hero-subtitle {
+            font-size: 18px;
+            color: var(--text-secondary);
+            margin-bottom: 40px;
+            line-height: 1.7;
+            max-width: 560px;
+        }
+
+        .hero-btn-group {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 40px;
+        }
+
+        /* Social proof micro statistics */
+        .hero-proof {
+            display: flex;
+            align-items: center;
+            gap: 40px;
+            border-top: 1px solid var(--border-color);
+            padding-top: 30px;
+        }
+
+        .proof-item {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .proof-number {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--primary);
+            line-height: 1;
+        }
+
+        .proof-label {
+            font-size: 13px;
+            color: var(--text-muted);
+            font-weight: 550;
+        }
+
+        /* Hero Right-side Mockup Tool Preview */
+        .hero-preview {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .preview-shadow-blob {
+            position: absolute;
+            width: 120%;
+            height: 120%;
+            background: radial-gradient(circle, rgba(139, 92, 246, 0.15) 0%, rgba(59, 130, 246, 0.08) 50%, transparent 100%);
+            filter: blur(40px);
+            z-index: -1;
+        }
+
+        /* High Fidelity Card Preview */
+        .preview-card {
+            width: 100%;
+            max-width: 480px;
+            background: var(--bg-card);
+            backdrop-filter: blur(var(--glass-blur));
+            -webkit-backdrop-filter: blur(var(--glass-blur));
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            padding: 24px;
+            position: relative;
+            overflow: hidden;
+            transition: var(--transition-smooth);
+            animation: float-panel 6s ease-in-out infinite;
+        }
+
+        .preview-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--accent), var(--secondary));
+        }
+
+        .preview-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 12px;
+        }
+
+        .header-dots {
+            display: flex;
+            gap: 6px;
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .dot-red {
+            background: #ef4444;
+        }
+
+        .dot-yellow {
+            background: #f59e0b;
+        }
+
+        .dot-green {
+            background: #10b981;
+        }
+
+        .header-title-badge {
+            background: rgba(139, 92, 246, 0.08);
+            border: 1px solid rgba(139, 92, 246, 0.15);
+            padding: 4px 10px;
+            border-radius: 50px;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* Mockup Interactive Simulation Content */
+        .mock-input-box {
+            margin-bottom: 16px;
+        }
+
+        .mock-label {
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+            display: block;
+        }
+
+        .mock-input {
+            width: 100%;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            padding: 10px 12px;
+            font-size: 13px;
+            color: var(--text-primary);
+            line-height: 1.4;
+            min-height: 54px;
+            resize: none;
+        }
+
+        .mock-settings {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .mock-select {
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            padding: 8px 10px;
+            font-size: 12.5px;
+            color: var(--text-secondary);
+            font-weight: 550;
+            text-align: center;
+        }
+
+        .mock-btn {
+            width: 100%;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            border: none;
+            padding: 11px;
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(139, 92, 246, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: var(--transition-smooth);
+        }
+
+        /* Simulation Output Canvas */
+        .mock-output-area {
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            padding: 14px;
+            min-height: 140px;
+            margin-top: 14px;
+            font-size: 12.5px;
+            line-height: 1.6;
+            color: var(--text-primary);
+            position: relative;
+            overflow-y: auto;
+        }
+
+        .mock-output-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .mock-output-body {
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .mock-cursor {
+            display: inline-block;
+            width: 2px;
+            height: 1.2em;
+            background: var(--primary);
+            animation: blink 0.8s step-end infinite;
+            vertical-align: middle;
+            margin-left: 2px;
+        }
+
+        /* Floating UI Tag Badges for Visual Dynamism */
+        .floating-tag {
+            position: absolute;
+            background: var(--bg-card);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            padding: 8px 14px;
+            box-shadow: var(--shadow-md);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            font-weight: 700;
+            transition: var(--transition-smooth);
+            animation: float-tag 4s ease-in-out infinite;
+        }
+
+        .floating-tag-1 {
+            top: -20px;
+            left: -30px;
+            animation-delay: 0s;
+        }
+
+        .floating-tag-2 {
+            bottom: 40px;
+            right: -20px;
+            animation-delay: 1.5s;
+        }
+
+        .floating-tag-3 {
+            bottom: -20px;
+            left: 20px;
+            animation-delay: 3s;
+        }
+
+        .tag-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+        }
+
+        /* ==========================================================================
+           5. KEY SELLING POINTS SECTION (3 Modern cards grid)
+           ========================================================================== */
+        .features {
+            padding: 100px 0;
+            background: transparent;
+            position: relative;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 32px;
+        }
+
+        .feature-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(var(--glass-blur));
+            -webkit-backdrop-filter: blur(var(--glass-blur));
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 40px 32px;
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition-smooth);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .feature-card::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.03) 0%, rgba(59, 130, 246, 0.03) 100%);
+            opacity: 0;
+            transition: var(--transition-smooth);
+            z-index: -1;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-6px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--border-hover);
+        }
+
+        .feature-card:hover::after {
+            opacity: 1;
+        }
+
+        .feature-icon-wrapper {
+            width: 52px;
+            height: 52px;
+            border-radius: var(--radius-md);
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.08) 0%, rgba(59, 130, 246, 0.08) 100%);
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 24px;
+            box-shadow: inset 0 0 8px rgba(139, 92, 246, 0.1);
+            transition: var(--transition-smooth);
+        }
+
+        .feature-card:hover .feature-icon-wrapper {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            box-shadow: 0 8px 20px rgba(139, 92, 246, 0.25);
+            transform: scale(1.05);
+        }
+
+        .feature-title {
+            font-size: 20px;
+            font-weight: 750;
+            margin-bottom: 12px;
+            color: var(--text-primary);
+        }
+
+        .feature-description {
+            font-size: 15px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* ==========================================================================
+           6. STEPS SECTION (Timeline Roadmap layout)
+           ========================================================================== */
+        .steps {
+            padding: 100px 0;
+            background: transparent;
+            position: relative;
+        }
+
+        .steps-container-outer {
+            position: relative;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        /* Beautiful interactive step navigation switcher */
+        .steps-nav {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            background: rgba(15, 23, 42, 0.03);
+            background-color: var(--bg-input);
+            padding: 8px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+            margin-bottom: 48px;
+        }
+
+        .step-nav-btn {
+            background: transparent;
+            border: none;
+            outline: none;
+            padding: 16px 12px;
+            font-size: 14.5px;
+            font-weight: 700;
+            color: var(--text-muted);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            transition: var(--transition-smooth);
+        }
+
+        .step-nav-btn:hover {
+            color: var(--text-primary);
+        }
+
+        .step-nav-btn.active {
+            background: #ffffff;
+            color: var(--primary);
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* Specific styles for dark mode compatibility */
+        @media (prefers-color-scheme: dark) {
+            .step-nav-btn.active {
+                background: #272730;
+                color: var(--primary-light);
+            }
+        }
+
+        .step-index-circle {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: rgba(139, 92, 246, 0.1);
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 800;
+            transition: var(--transition-smooth);
+        }
+
+        .step-nav-btn.active .step-index-circle {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+        }
+
+        /* Step Card Showcase area */
+        .step-showcase {
+            background: var(--bg-card);
+            backdrop-filter: blur(var(--glass-blur));
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            padding: 48px;
+            transition: var(--transition-smooth);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .step-content-pane {
+            display: none;
+            animation: fadeIn 0.6s ease;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 40px;
+            align-items: center;
+        }
+
+        .step-content-pane.active {
+            display: grid;
+        }
+
+        .step-text-side {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .step-number-tag {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+
+        .step-title {
+            font-size: 26px;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+
+        .step-desc {
+            font-size: 15.5px;
+            color: var(--text-secondary);
+            line-height: 1.7;
+        }
+
+        .step-tip {
+            display: flex;
+            gap: 8px;
+            align-items: flex-start;
+            background: rgba(139, 92, 246, 0.05);
+            padding: 12px 16px;
+            border-radius: var(--radius-sm);
+            font-size: 13.5px;
+            color: var(--text-secondary);
+            border-left: 3px solid var(--primary);
+        }
+
+        .step-visual-side {
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.02);
+            min-height: 220px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        /* Mockup items inside step visual */
+        .step-visual-item {
+            width: 100%;
+            max-width: 320px;
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            box-shadow: var(--shadow-sm);
+            padding: 16px;
+            transition: var(--transition-smooth);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .step-visual-item {
+                background: #18181f;
+            }
+        }
+
+        /* ==========================================================================
+           7. ACTION BUTTONS / CTA BANNER SECTION (Wide impact layout)
+           ========================================================================== */
+        .cta-banner {
+            padding: 100px 0;
+            position: relative;
+            z-index: 1;
+        }
+
+        .cta-wrapper {
+            background: linear-gradient(135deg, hsl(var(--hue-primary), 65%, 45%) 0%, hsl(var(--hue-secondary), 75%, 42%) 100%);
+            border-radius: var(--radius-lg);
+            padding: 80px 40px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 30px 60px -15px rgba(99, 102, 241, 0.4);
+        }
+
+        .cta-wrapper::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 80% 20%, rgba(236, 72, 153, 0.25) 0%, transparent 60%);
+            pointer-events: none;
+        }
+
+        /* Floating shiny neon circles */
+        .cta-circle {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(4px);
+            pointer-events: none;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .cta-circle-1 {
+            width: 180px;
+            height: 180px;
+            top: -40px;
+            left: -40px;
+        }
+
+        .cta-circle-2 {
+            width: 120px;
+            height: 120px;
+            bottom: -30px;
+            right: 40px;
+        }
+
+        .cta-title {
+            font-size: 38px;
+            font-weight: 800;
+            color: white;
+            line-height: 1.25;
+            margin-bottom: 20px;
+            letter-spacing: -1px;
+        }
+
+        .cta-subtitle {
+            font-size: 17px;
+            color: rgba(255, 255, 255, 0.85);
+            max-width: 600px;
+            margin: 0 auto 40px auto;
+            line-height: 1.6;
+        }
+
+        /* Button hover flow sparkle */
+        .btn-cta {
+            background: #ffffff;
+            color: var(--primary);
+            padding: 16px 36px;
+            font-size: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-cta::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(139, 92, 246, 0.15), transparent);
+            transition: 0.5s;
+        }
+
+        .btn-cta:hover::after {
+            left: 100%;
+            transition: 0.6s ease-in-out;
+        }
+
+        .btn-cta:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+            background: #ffffff;
+            color: var(--primary-dark);
+        }
+
+        /* ==========================================================================
+           8. FOOTER SECTION
+           ========================================================================== */
+        .footer {
+            background: var(--bg-card);
+            border-top: 1px solid var(--border-color);
+            padding: 60px 0 30px 0;
+            margin-top: auto;
+            backdrop-filter: blur(var(--glass-blur));
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        .footer-brand {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            max-width: 320px;
+        }
+
+        .footer-desc {
+            font-size: 13.5px;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        .footer-links-group {
+            display: flex;
+            justify-content: flex-end;
+            gap: 60px;
+        }
+
+        .footer-column {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .footer-col-title {
+            font-size: 14px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-primary);
+        }
+
+        .footer-link-item {
+            font-size: 13.5px;
+            color: var(--text-muted);
+            transition: var(--transition-smooth);
+        }
+
+        .footer-link-item:hover {
+            color: var(--primary);
+        }
+
+        .footer-bottom {
+            border-top: 1px solid var(--border-color);
+            padding-top: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12.5px;
+            color: var(--text-light);
+        }
+
+        /* ==========================================================================
+           9. KEYFRAMES FOR ANIMATIONS
+           ========================================================================== */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse-badge {
+
+            0%,
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+
+            50% {
+                transform: scale(1.02);
+                opacity: 0.95;
+            }
+        }
+
+        @keyframes float-panel {
+
+            0%,
+            100% {
+                transform: translateY(0) rotate(0deg);
+            }
+
+            50% {
+                transform: translateY(-8px) rotate(0.5deg);
+            }
+        }
+
+        @keyframes float-tag {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-6px);
+            }
+        }
+
+        @keyframes blink {
+            50% {
+                opacity: 0;
+            }
+        }
+
+        /* ==========================================================================
+           10. RESPONSIVE MEDIA HOOKS (Mobile/Tablet adaptation)
+           ========================================================================== */
+        @media (max-width: 1024px) {
+            .hero-grid {
+                grid-template-columns: 1fr;
+                gap: 48px;
+                text-align: center;
+            }
+
+            .hero-subtitle {
+                margin-left: auto;
+                margin-right: auto;
+            }
+
+            .hero-btn-group {
+                justify-content: center;
+            }
+
+            .hero-proof {
+                justify-content: center;
+            }
+
+            .features-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 24px;
+            }
+
+            .steps-nav {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 12px;
+            }
+
+            .step-content-pane {
+                grid-template-columns: 1fr;
+                gap: 32px;
+            }
+
+            .step-visual-side {
+                order: -1;
+                min-height: 200px;
+            }
+
+            .footer-links-group {
+                justify-content: space-between;
+                gap: 30px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                height: 64px;
+            }
+
+            .nav-links {
+                display: none;
+                /* Hide on mobile - simplified setup */
+            }
+
+            .nav-actions {
+                display: none;
+            }
+
+            .menu-toggle {
+                display: block;
+            }
+
+            .hero {
+                padding: 110px 0 60px 0;
+            }
+
+            .hero-title {
+                font-size: 34px;
+            }
+
+            .hero-subtitle {
+                font-size: 16px;
+            }
+
+            .features-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .step-showcase {
+                padding: 24px;
+            }
+
+            .step-title {
+                font-size: 20px;
+            }
+
+            .cta-wrapper {
+                padding: 60px 20px;
+            }
+
+            .cta-title {
+                font-size: 26px;
+            }
+
+            .cta-subtitle {
+                font-size: 15px;
+            }
+
+            .footer-grid {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+
+            .footer-links-group {
+                justify-content: flex-start;
+                gap: 48px;
+            }
+
+            .footer-bottom {
+                flex-direction: column;
+                gap: 16px;
+                text-align: center;
+            }
+
+            /* Floating tags adjustments for smaller viewports */
+            .floating-tag {
+                padding: 6px 10px;
+                font-size: 11px;
+            }
+
+            .floating-tag-1 {
+                top: -10px;
+                left: -10px;
+            }
+
+            .floating-tag-2 {
+                bottom: 20px;
+                right: -10px;
+            }
+
+            .floating-tag-3 {
+                display: none;
+            }
+        }
+
+        /* ==========================================================================
+           10.5 INTERACTIVE DEMO PLAYGROUND SECTION
+           ========================================================================== */
+        .demo-playground {
+            padding: 100px 0;
+            position: relative;
+        }
+
+        .demo-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.1fr;
+            gap: 32px;
+            align-items: start;
+        }
+
+        .demo-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(var(--glass-blur));
+            -webkit-backdrop-filter: blur(var(--glass-blur));
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            padding: 32px;
+            transition: var(--transition-smooth);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .demo-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+        }
+
+        .demo-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 12px;
+        }
+
+        .demo-card-title {
+            font-size: 18px;
+            font-weight: 750;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .demo-form-group {
+            margin-bottom: 24px;
+        }
+
+        .demo-form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+        }
+
+        .demo-textarea-wrapper {
+            position: relative;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            transition: var(--transition-smooth);
+        }
+
+        .demo-textarea-wrapper:focus-within {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.12);
+            background: #ffffff;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .demo-textarea-wrapper:focus-within {
+                background: #18181f;
+            }
+        }
+
+        .demo-textarea {
+            width: 100%;
+            height: 120px;
+            background: transparent;
+            border: none;
+            outline: none;
+            resize: none;
+            padding: 16px;
+            font-size: 14.5px;
+            color: var(--text-primary);
+            font-family: inherit;
+            line-height: 1.6;
+        }
+
+        .demo-textarea-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 16px;
+            font-size: 12px;
+            color: var(--text-light);
+            border-top: 1px solid var(--border-color);
+        }
+
+        /* Style Select Grid */
+        .demo-style-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .demo-style-label {
+            position: relative;
+            cursor: pointer;
+        }
+
+        .demo-style-label input {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .demo-style-btn {
+            background: var(--bg-input);
+            border: 1.5px solid transparent;
+            border-radius: var(--radius-md);
+            padding: 14px 10px;
+            text-align: center;
+            transition: var(--transition-smooth);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            font-size: 13.5px;
+            font-weight: 700;
+            color: var(--text-secondary);
+        }
+
+        .demo-style-btn span.emoji {
+            font-size: 18px;
+        }
+
+        .demo-style-label:hover .demo-style-btn {
+            border-color: var(--primary-light);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .demo-style-label input:checked+.demo-style-btn {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.08) 0%, rgba(59, 130, 246, 0.08) 100%);
+            border-color: var(--primary);
+            color: var(--primary);
+            box-shadow: 0 4px 12px rgba(139, 92, 246, 0.06);
+        }
+
+        .demo-actions-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 12px;
+        }
+
+        /* Output Card Styling */
+        .demo-output-card {
+            display: flex;
+            flex-direction: column;
+            min-height: 430px;
+        }
+
+        .demo-output-container {
+            flex: 1;
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 24px;
+            overflow-y: auto;
+            position: relative;
+            min-height: 260px;
+            max-height: 380px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Empty, Loading, and Result state blocks */
+        .demo-empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            flex: 1;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .demo-empty-icon {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 16px;
+            color: var(--primary);
+            opacity: 0.8;
+            filter: drop-shadow(0 4px 10px rgba(139, 92, 246, 0.15));
+        }
+
+        .demo-empty-title {
+            font-size: 15.5px;
+            font-weight: 750;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+        }
+
+        .demo-empty-desc {
+            font-size: 13px;
+            color: var(--text-muted);
+            max-width: 280px;
+            line-height: 1.5;
+        }
+
+        .demo-loading-state {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            flex: 1;
+            gap: 16px;
+        }
+
+        .demo-spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid rgba(139, 92, 246, 0.1);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        .demo-loading-text {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--primary);
+            animation: pulse-badge 1.5s infinite;
+        }
+
+        .demo-result-content {
+            display: none;
+            font-size: 14px;
+            line-height: 1.8;
+            color: var(--text-primary);
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            flex: 1;
+        }
+
+        .demo-toolbar {
+            display: none;
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border-color);
+            justify-content: flex-end;
+        }
+
+        .demo-btn-copy {
+            padding: 8px 16px;
+            font-size: 13px;
+            border-radius: var(--radius-sm);
+        }
+
+        /* Toast system inside Sandbox */
+        .demo-toast {
+            position: fixed;
+            top: 100px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-30px);
+            background: #ef4444;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-size: 13.5px;
+            font-weight: 700;
+            box-shadow: var(--shadow-lg);
+            z-index: 1001;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .demo-toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        .demo-toast-success {
+            background: #10b981;
+        }
+
+        /* responsive grid */
+        @media (max-width: 900px) {
+            .demo-grid {
+                grid-template-columns: 1fr;
+                gap: 24px;
+            }
+
+            .demo-output-card {
+                min-height: 380px;
+            }
+        }
+
+        @media (max-width: 500px) {
+            .demo-style-grid {
+                grid-template-columns: 1fr;
+                gap: 8px;
+            }
+
+            .demo-style-btn {
+                flex-direction: row;
+                justify-content: center;
+                padding: 12px;
+            }
+
+            .demo-actions-grid {
+                grid-template-columns: 1fr;
+                gap: 8px;
+            }
+        }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- STICKY NAVIGATION BAR -->
+    <nav class="navbar">
+        <div class="container navbar-container">
+            <a href="#" class="brand-logo">
+                <div class="logo-icon">✨</div>
+                <div class="logo-text">AIGravity <span>Copy</span></div>
+            </a>
+
+            <ul class="nav-links">
+                <li><a href="#features" class="nav-link">核心优势</a></li>
+                <li><a href="#demo" class="nav-link">在线体验</a></li>
+                <li><a href="#steps" class="nav-link">使用步骤</a></li>
+                <li><a href="#cta" class="nav-link">关于产品</a></li>
+            </ul>
+
+            <div class="nav-actions">
+                <a href="ai-copywriter.html" class="btn btn-primary nav-btn">立即免费体验</a>
+            </div>
+
+            <!-- Mobile Menu Toggle Button (Direct Redirect to Tool on mobile clicks) -->
+            <a href="ai-copywriter.html" class="menu-toggle" aria-label="进入生成器">⚡</a>
+        </div>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <section class="hero">
+        <div class="container hero-grid">
+
+            <!-- Hero Left Texts -->
+            <div class="hero-left">
+                <div class="hero-badge">
+                    <span class="pulse-dot"></span>
+                    🚀 Next-Gen AI Copywriting v2.0
+                </div>
+                <h1 class="hero-title">
+                    灵感触手可及，让每一篇<span class="gradient-text">文案都成为爆款</span>
+                </h1>
+                <p class="hero-subtitle">
+                    专为自媒体创作者、运营人员和内容创作者打造的智能灵感引擎。输入您的主题，秒级生成吸引眼球的黄金标题与营销文案，打破创作瓶颈。
+                </p>
+                <div class="hero-btn-group">
+                    <a href="ai-copywriter.html" class="btn btn-primary">
+                        <span>立即免费体验</span>
+                        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg"
+                            style="transition: transform 0.3s;" class="arrow-icon">
+                            <path d="M6.75 13.5L11.25 9L6.75 4.5" stroke="white" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round" />
+                        </svg>
+                    </a>
+                    <a href="#steps" class="btn btn-secondary">查看使用步骤</a>
+                </div>
+
+                <!-- Social proof stats row -->
+                <div class="hero-proof">
+                    <div class="proof-item">
+                        <span class="proof-number">98%</span>
+                        <span class="proof-label">用户灵感激发率</span>
+                    </div>
+                    <div class="proof-item">
+                        <span class="proof-number">80%+</span>
+                        <span class="proof-label">创作效率提升</span>
+                    </div>
+                    <div class="proof-item">
+                        <span class="proof-number">10,000+</span>
+                        <span class="proof-label">爆款案例学习库</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hero Right Interaction Simulation Mockup -->
+            <div class="hero-right">
+                <div class="hero-preview">
+                    <div class="preview-shadow-blob"></div>
+
+                    <!-- Rounded Glass Card Mockup -->
+                    <div class="preview-card">
+                        <div class="preview-header">
+                            <div class="header-dots">
+                                <span class="dot dot-red"></span>
+                                <span class="dot dot-yellow"></span>
+                                <span class="dot dot-green"></span>
+                            </div>
+                            <div class="header-title-badge">
+                                <span>⚡ AI 实时灵感模拟</span>
+                            </div>
+                        </div>
+
+                        <!-- Form elements inside mockup -->
+                        <div class="mock-input-box">
+                            <span class="mock-label">输入关键词/创意方向</span>
+                            <div class="mock-input" id="mockInput">夏日便携风扇</div>
+                        </div>
+
+                        <div class="mock-settings">
+                            <div class="mock-select">📕 小红书爆款</div>
+                            <div class="mock-select">🌟 爆款吸睛</div>
+                        </div>
+
+                        <button class="mock-btn" id="mockGenBtn">
+                            <span>✨ 一键生成灵感</span>
+                        </button>
+
+                        <!-- Output stream preview inside mockup -->
+                        <div class="mock-output-area">
+                            <div class="mock-output-header">
+                                <span>📄 智能画布生成结果</span>
+                                <span style="color: var(--primary);">已就绪</span>
+                            </div>
+                            <div class="mock-output-body" id="mockOutput"><span class="mock-cursor"></span></div>
+                        </div>
+                    </div>
+
+                    <!-- Floating visual stickers -->
+                    <div class="floating-tag floating-tag-1">
+                        <span class="tag-dot" style="background: #ef4444;"></span>
+                        <span>📕 小红书爆款一键生成</span>
+                    </div>
+                    <div class="floating-tag floating-tag-2">
+                        <span class="tag-dot" style="background: #10b981;"></span>
+                        <span>🎬 短视频脚本提效 80%</span>
+                    </div>
+                    <div class="floating-tag floating-tag-3">
+                        <span class="tag-dot" style="background: #3b82f6;"></span>
+                        <span>⚡ 解决撰写阻碍</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- KEY SELLING POINTS SECTION -->
+    <section class="features" id="features">
+        <div class="container">
+
+            <div class="section-header">
+                <span class="section-badge">核心优势</span>
+                <h2 class="section-title">告别传统文案折磨，开启 <span class="gradient-text">AI 创作新纪元</span></h2>
+                <p class="section-desc">深度契合自媒体算法的智能文案排版逻辑，为您的每一次发布插上爆款的纸膀。</p>
+            </div>
+
+            <div class="features-grid">
+
+                <!-- Card 1: Instant AI generation -->
+                <div class="feature-card">
+                    <div class="feature-icon-wrapper">
+                        <!-- Custom premium flash SVG -->
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                        </svg>
+                    </div>
+                    <h3 class="feature-title">秒级智能生成</h3>
+                    <p class="feature-description">
+                        搭载先进的灵感启发引擎，只需输入文案主题或核心产品词，在秒级之内为您提供多种角度、情感丰富的极速创作，终结枯竭写作阻碍。
+                    </p>
+                </div>
+
+                <!-- Card 2: Multi-Platform Styles -->
+                <div class="feature-card">
+                    <div class="feature-icon-wrapper">
+                        <!-- Custom layout style SVG -->
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                            <line x1="9" y1="3" x2="9" y2="21"></line>
+                            <line x1="15" y1="3" x2="15" y2="21"></line>
+                            <line x1="3" y1="9" x2="21" y2="9"></line>
+                            <line x1="3" y1="15" x2="21" y2="15"></line>
+                        </svg>
+                    </div>
+                    <h3 class="feature-title">全平台风格适配</h3>
+                    <p class="feature-description">
+                        无论是以高颜值、感性种草为标签的“小红书爆款”，追求专业、长文干货的“公众号推送”，还是快节奏、强反转的“短视频黄金前3秒脚本”，均能精准拿捏风格。
+                    </p>
+                </div>
+
+                <!-- Card 3: Viral hook rules -->
+                <div class="feature-card">
+                    <div class="feature-icon-wrapper">
+                        <!-- Custom optimization hook SVG -->
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                            <path d="m9 12 2 2 4-4"></path>
+                        </svg>
+                    </div>
+                    <h3 class="feature-title">爆款转化语法</h3>
+                    <p class="feature-description">
+                        结合消费心理学，预设大量经典黄金吸睛标题公式。内置海量热词、高转化情绪词，并自动排版丰富的 Emoji 表情，大幅提高完读率和互动转化。
+                    </p>
+                </div>
+
+            </div>
+
+        </div>
+    </section>
+
+    <!-- INTERACTIVE DEMO PLAYGROUND SECTION -->
+    <section class="demo-playground" id="demo">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-badge">在线体验</span>
+                <h2 class="section-title">灵感即刻变现，试用 <span class="gradient-text">AI 创作沙盒</span></h2>
+                <p class="section-desc">无需跳转，直接在下方输入您的主题，体验 AI 灵感生成的强大魅力。</p>
+            </div>
+
+            <div class="demo-grid">
+
+                <!-- Left Configuration Panel -->
+                <div class="demo-card demo-config-card">
+                    <div class="demo-card-header">
+                        <div class="demo-card-title">
+                            <span style="font-size: 18px;">🛠️</span>
+                            <span>配置生成参数</span>
+                        </div>
+                    </div>
+
+                    <!-- 1. Textarea -->
+                    <div class="demo-form-group">
+                        <label class="demo-form-label" for="demoThemeInput">第一步：输入您的产品或文案主题</label>
+                        <div class="demo-textarea-wrapper">
+                            <textarea id="demoThemeInput" class="demo-textarea"
+                                placeholder="请输入文案主题，例如：无线降噪耳机，HIFI音质，超长续航，舒适佩戴...&#10;输入越详细，生成的文案越懂你。"
+                                maxlength="200"></textarea>
+                            <div class="demo-textarea-footer">
+                                <span>支持 200 字以内的描述</span>
+                                <span><span id="demoCharCount">0</span>/200</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2. Style selector -->
+                    <div class="demo-form-group">
+                        <label class="demo-form-label">第二步：选择平台文案风格</label>
+                        <div class="demo-style-grid">
+                            <label class="demo-style-label">
+                                <input type="radio" name="demoStyle" value="xiaohongshu" checked>
+                                <div class="demo-style-btn">
+                                    <span class="emoji">📕</span>
+                                    <span>小红书风格</span>
+                                </div>
+                            </label>
+                            <label class="demo-style-label">
+                                <input type="radio" name="demoStyle" value="wechat">
+                                <div class="demo-style-btn">
+                                    <span class="emoji">📝</span>
+                                    <span>公众号风格</span>
+                                </div>
+                            </label>
+                            <label class="demo-style-label">
+                                <input type="radio" name="demoStyle" value="video">
+                                <div class="demo-style-btn">
+                                    <span class="emoji">🎬</span>
+                                    <span>短视频风格</span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- 3. Actions -->
+                    <div class="demo-actions-grid">
+                        <button class="btn btn-primary" id="demoGenerateBtn"
+                            style="padding: 12px 24px; font-size: 14.5px;">
+                            <span>✨ 生成文案</span>
+                        </button>
+                        <button class="btn btn-secondary" id="demoClearBtn"
+                            style="padding: 12px 24px; font-size: 14.5px;">
+                            <span>🔄 清空内容</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right Output Canvas -->
+                <div class="demo-card demo-output-card">
+                    <div class="demo-card-header">
+                        <div class="demo-card-title">
+                            <span style="font-size: 18px;">📄</span>
+                            <span>智能灵感生成画布</span>
+                        </div>
+                        <span id="demoStatusBadge"
+                            style="font-size: 11px; background: rgba(139,92,246,0.1); color: var(--primary); padding: 4px 10px; border-radius: 50px; display: none; font-weight: 700;">已生成</span>
+                    </div>
+
+                    <div class="demo-output-container">
+
+                        <!-- Empty State -->
+                        <div class="demo-empty-state" id="demoEmptyState">
+                            <!-- Custom SVG -->
+                            <svg class="demo-empty-icon" viewBox="0 0 80 80" fill="none" stroke="currentColor"
+                                stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
+                                xmlns="http://www.w3.org/2000/svg">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v72a2 2 0 0 0 2 2h68a2 2 0 0 0 2-2V19z"></path>
+                                <path d="M14 2v17h62"></path>
+                                <path d="M14 2h62L14 19z"></path>
+                                <line x1="24" y1="36" x2="56" y2="36"></line>
+                                <line x1="24" y1="48" x2="56" y2="48"></line>
+                                <line x1="24" y1="60" x2="44" y2="60"></line>
+                            </svg>
+                            <h4 class="demo-empty-title">准备好捕捉灵感了吗？</h4>
+                            <p class="demo-empty-desc">在左侧输入您的创意文案主题，选择发布平台风格，智能 AI 灵感引擎将在此处挥洒您的创意。</p>
+                        </div>
+
+                        <!-- Loading State -->
+                        <div class="demo-loading-state" id="demoLoadingState">
+                            <div class="demo-spinner"></div>
+                            <span class="demo-loading-text">🔮 AI 正在思考爆款词汇并排版中...</span>
+                        </div>
+
+                        <!-- Result State -->
+                        <div class="demo-result-content" id="demoResultContent"></div>
+
+                    </div>
+
+                    <!-- Copy toolbar -->
+                    <div class="demo-toolbar" id="demoToolbar">
+                        <button class="btn btn-secondary demo-btn-copy" id="demoCopyBtn">
+                            <span>📋 一键复制结果</span>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- STEPS SECTION -->
+    <section class="steps" id="steps">
+        <div class="container">
+
+            <div class="section-header">
+                <span class="section-badge">极简流程</span>
+                <h2 class="section-title">简单四步，完成 <span class="gradient-text">高转化爆款文案</span></h2>
+                <p class="section-desc">无任何操作门槛，简单轻松，好点子即刻跃然纸上。</p>
+            </div>
+
+            <!-- Step Timeline Navigation & Display Showcase -->
+            <div class="steps-container-outer">
+
+                <!-- Horizontal nav step selector -->
+                <div class="steps-nav">
+                    <button class="step-nav-btn active" data-step="1">
+                        <span class="step-index-circle">1</span>
+                        <span>输入主题</span>
+                    </button>
+                    <button class="step-nav-btn" data-step="2">
+                        <span class="step-index-circle">2</span>
+                        <span>选择风格</span>
+                    </button>
+                    <button class="step-nav-btn" data-step="3">
+                        <span class="step-index-circle">3</span>
+                        <span>点击生成</span>
+                    </button>
+                    <button class="step-nav-btn" data-step="4">
+                        <span class="step-index-circle">4</span>
+                        <span>复制结果</span>
+                    </button>
+                </div>
+
+                <!-- Display pane container -->
+                <div class="step-showcase">
+
+                    <!-- Pane 1 -->
+                    <div class="step-content-pane active" id="pane-1">
+                        <div class="step-text-side">
+                            <span class="step-number-tag">Step 01 / 输入主题</span>
+                            <h3 class="step-title">只需一句话，描述您的产品或卖点</h3>
+                            <p class="step-desc">
+                                在核心输入框里，填入您需要推广的产品名称或想要讨论的文案主题。例如：“抗初老精华霜，敏感肌可用，7天淡化细纹” 或 “夏日户外便携冷风扇”。
+                            </p>
+                            <div class="step-tip">
+                                💡 <strong>小贴士</strong>：支持提供快捷预设词。您给出的输入越详细、特色越多，AI 为您生成的黄金灵感就越懂您的心思。
+                            </div>
+                        </div>
+                        <div class="step-visual-side">
+                            <div class="step-visual-item" style="border-top: 3px solid var(--primary);">
+                                <span class="mock-label" style="font-size: 10px;">核心卖点输入</span>
+                                <div
+                                    style="font-size: 12.5px; background: var(--bg-input); padding: 8px; border-radius: 6px; color: var(--text-secondary); min-height: 50px;">
+                                    夏日超长续航挂脖风扇，静音无叶...
+                                </div>
+                                <div
+                                    style="display: flex; justify-content: space-between; margin-top: 6px; font-size: 10px; color: var(--text-light);">
+                                    <span>推荐多维度输入</span>
+                                    <span>16/200</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pane 2 -->
+                    <div class="step-content-pane" id="pane-2">
+                        <div class="step-text-side">
+                            <span class="step-number-tag">Step 02 / 选择风格</span>
+                            <h3 class="step-title">多重平台场景，自由切换语气腔调</h3>
+                            <p class="step-desc">
+                                选择发布的小红书、公众号、朋友圈或短视频平台。然后设定文案语气：“爆款吸睛”、“深度干货”、“真诚种草” 还是 “幽默风趣”。
+                            </p>
+                            <div class="step-tip">
+                                💡 <strong>小贴士</strong>：不同风格会在后台调用截然不同的黄金句型算法，完美切合相应平台的社交生态规则。
+                            </div>
+                        </div>
+                        <div class="step-visual-side">
+                            <div class="step-visual-item" style="border-top: 3px solid var(--accent);">
+                                <span class="mock-label" style="font-size: 10px; margin-bottom: 8px;">语气设定中心</span>
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                                    <div
+                                        style="padding: 8px; border-radius: 6px; font-size: 11px; background: rgba(139, 92, 246, 0.08); border: 1.5px solid var(--primary); text-align: center; color: var(--primary); font-weight: 700;">
+                                        🌟 爆款吸睛</div>
+                                    <div
+                                        style="padding: 8px; border-radius: 6px; font-size: 11px; background: var(--bg-input); border: 1.5px solid transparent; text-align: center; color: var(--text-secondary);">
+                                        💡 深度干货</div>
+                                    <div
+                                        style="padding: 8px; border-radius: 6px; font-size: 11px; background: var(--bg-input); border: 1.5px solid transparent; text-align: center; color: var(--text-secondary);">
+                                        🎭 幽默趣味</div>
+                                    <div
+                                        style="padding: 8px; border-radius: 6px; font-size: 11px; background: var(--bg-input); border: 1.5px solid transparent; text-align: center; color: var(--text-secondary);">
+                                        💝 真诚种草</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pane 3 -->
+                    <div class="step-content-pane" id="pane-3">
+                        <div class="step-text-side">
+                            <span class="step-number-tag">Step 03 / 点击生成</span>
+                            <h3 class="step-title">一键智能生成，AI 挥洒无限灵感</h3>
+                            <p class="step-desc">
+                                轻点“智能生成”按钮。后台大模型灵感引擎开始模拟高速演算：深度提取亮点、润色段落排版、注入热门爆款标签、排版特色 Emoji。
+                            </p>
+                            <div class="step-tip">
+                                💡 <strong>小贴士</strong>：整个过程不仅秒级完成，还会提供进度阶段性反馈（如思考、润色、Emoji 排版），给您仪式感十足的体验。
+                            </div>
+                        </div>
+                        <div class="step-visual-side">
+                            <div class="step-visual-item"
+                                style="text-align: center; border-top: 3px solid var(--secondary);">
+                                <span class="mock-label" style="font-size: 10px; margin-bottom: 8px;">智能一键生成</span>
+                                <div
+                                    style="background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); color: white; padding: 10px; border-radius: 6px; font-size: 12px; font-weight: 700;">
+                                    🔮 正在深度排版润色中...
+                                </div>
+                                <div
+                                    style="margin-top: 12px; width: 100%; height: 4px; background: rgba(0,0,0,0.05); border-radius: 10px; overflow:hidden; position:relative;">
+                                    <div
+                                        style="width: 70%; height: 100%; background: white; border-radius:10px; animation: indeterminate-progress 1.5s infinite ease-in-out;">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pane 4 -->
+                    <div class="step-content-pane" id="pane-4">
+                        <div class="step-text-side">
+                            <span class="step-number-tag">Step 04 / 复制结果</span>
+                            <h3 class="step-title">完美成果呈现，一键无缝粘贴复制</h3>
+                            <p class="step-desc">
+                                生成后的精美文案将完美呈现在生成画布上。段落间距清晰合理，自带吸睛主题与对应井号标签。点击一键复制，即可投入各大自媒体平台。
+                            </p>
+                            <div class="step-tip">
+                                💡 <strong>小贴士</strong>：生成的文案支持二次重置与重新生成。无需耗费脑力，随时抓取新灵感。
+                            </div>
+                        </div>
+                        <div class="step-visual-side">
+                            <div class="step-visual-item" style="border-top: 3px solid #10b981;">
+                                <div
+                                    style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                                    <span style="font-size: 11px; font-weight: 750; color: #10b981;">✓ 生成成功</span>
+                                    <span
+                                        style="font-size: 9px; background: rgba(16,185,129,0.1); color: #10b981; padding: 2px 6px; border-radius: 50px;">可复制</span>
+                                </div>
+                                <div
+                                    style="font-size: 10.5px; line-height: 1.4; color: var(--text-secondary); background: var(--bg-input); padding: 8px; border-radius: 6px; min-height: 60px;">
+                                    🔥【听我劝！千万别乱买...】<br>姐妹们，用完它我大写的服气！日常提效直接封神...
+                                </div>
+                                <div style="display: flex; gap: 8px; margin-top: 8px;">
+                                    <div
+                                        style="flex:1; padding: 6px; border-radius:4px; font-size:10px; background:#10b981; color:white; font-weight:700; text-align:center;">
+                                        📋 一键复制</div>
+                                    <div
+                                        style="padding: 6px; border-radius:4px; font-size:10px; border:1px solid var(--border-color); text-align:center; color: var(--text-muted);">
+                                        🔄 清空</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ACTION CALL BUTTONS SECTION (CTA Wide Banner) -->
+    <section class="cta-banner" id="cta">
+        <div class="container">
+            <div class="cta-wrapper">
+                <div class="cta-circle cta-circle-1"></div>
+                <div class="cta-circle cta-circle-2"></div>
+
+                <h2 class="cta-title">别让低效的创作，局限了你的流量</h2>
+                <p class="cta-subtitle">
+                    立即加入数万名自媒体人、品牌运营和独立创作者的行列。用智能 AI 重塑您的内容生产流，将灵感化作引流利器。
+                </p>
+                <a href="ai-copywriter.html" class="btn btn-cta">立即免费体验</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER SECTION -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+
+                <div class="footer-brand">
+                    <a href="#" class="brand-logo">
+                        <div class="logo-icon">✨</div>
+                        <div class="logo-text">AIGravity <span>Copy</span></div>
+                    </a>
+                    <p class="footer-desc">
+                        用最前沿的技术，为创作者赋能。AIGravity 致力于为自媒体从业者及品牌方打造最极致、最高效的内容生产智能辅助工具。
+                    </p>
+                </div>
+
+                <div class="footer-links-group">
+                    <div class="footer-column">
+                        <h4 class="footer-col-title">产品链接</h4>
+                        <a href="ai-copywriter.html" class="footer-link-item">文案生成器</a>
+                        <a href="#features" class="footer-link-item">核心优势</a>
+                        <a href="#steps" class="footer-link-item">操作指引</a>
+                    </div>
+                    <div class="footer-column">
+                        <h4 class="footer-col-title">服务支持</h4>
+                        <a href="#" class="footer-link-item">使用条款</a>
+                        <a href="#" class="footer-link-item">隐私政策</a>
+                        <a href="#" class="footer-link-item">意见反馈</a>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="footer-bottom">
+                <span>&copy; 2026 AIGravity Copy. 保留所有权利。</span>
+                <span>设计语言：Sleek Tech & Premium Glassmorphism</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==========================================================================
+       11. INTERACTIVE JAVASCRIPT LOGIC
+       ========================================================================== -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // A. STEP TIMELINE TAB SWITCHER
+            const stepNavBtns = document.querySelectorAll('.step-nav-btn');
+            const stepPanes = document.querySelectorAll('.step-content-pane');
+
+            stepNavBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    // Remove all active states
+                    stepNavBtns.forEach(b => b.classList.remove('active'));
+                    stepPanes.forEach(p => p.classList.remove('active'));
+
+                    // Add active to current
+                    btn.classList.add('active');
+                    const targetPaneId = `pane-${btn.dataset.step}`;
+                    const targetPane = document.getElementById(targetPaneId);
+                    if (targetPane) {
+                        targetPane.classList.add('active');
+                    }
+                });
+            });
+
+            // B. MOCK GENERATOR SIMULATOR ON HERO SECTION
+            const mockInput = document.getElementById('mockInput');
+            const mockGenBtn = document.getElementById('mockGenBtn');
+            const mockOutput = document.getElementById('mockOutput');
+
+            // Quick keywords library for random generation mockups
+            const mockPresets = [
+                {
+                    topic: "夏日避暑便携挂脖风扇 ❄️",
+                    result: `🔥【姐妹们听我劝！千万别乱买降温挂脖风扇...直到我用了这个！】\n\n真的笑死，之前被各种大风噱头的网红风扇交了好多智商税😭，直到遇到这个【夏日便携风扇】！直接当场封神了！！\n\n✨ 简直就是移动的小空调：\n• 亮点①：不仅颜值超高，原木配色太有夏日慵懒感了！\n• 亮点②：超长24小时续航，出门在外完全没有电量焦虑！\n• 亮点③：静音无刷电机，办公室吹风也完全听不见声音，绝！\n\n闭眼冲不踩雷！抢到就是赚到！👇\n\n#夏日便携风扇 #自媒体种草推荐 #高性价比好物`
+                },
+                {
+                    topic: "抗初老敏感肌修护面霜 🧴",
+                    result: `🔥【自媒体老实人说真心话：敏感肌熬夜党有救了！】\n\n最近风很大的抗老修护面霜大家都纠结该不该冲吧？作为一个用了整整7天的烂脸熬夜肌，今天用良心和你们聊聊真实体验！\n\n📌 真实痛点对比：\n传统修护面霜质地厚重容易闷痘，而这只面霜做到了水感乳霜质地，7天内泛红退了90%，小细纹也饱满起来了！\n\n认准专利成分！姐妹们别盲目跟风，这个真的推荐！❤️\n\n#抗初老面霜 #敏感肌修护 #真心种草 #提升生活幸福感`
+                },
+                {
+                    topic: "极简风高颜值办公桌面改造 💻",
+                    result: `💡【桌面极简改造：这几样平价好物瞬间拉高工作区背景】\n\n今天不整虚的，纯干货分享！关于高效自律的书房/桌面改造，其实只需要注意三点：\n\n📌 核心逻辑：\n1. 统一色系（原木/奶白/黑白灰）\n2. 隐藏线缆（集线盒直接提升50%整洁度）\n3. 挑选具有质感的功能摆件\n\n想要提高每日办公学习的幸福感，快整一个你的极简桌面吧！✨\n\n#桌面改造 #极简风桌面 #自媒体人干货 #效率工具`
+                }
+            ];
+
+            let presetIndex = 0;
+            let isMockTyping = false;
+
+            // Stream typewriter effect function
+            function typeWriterEffect(element, text, speed = 8) {
+                return new Promise((resolve) => {
+                    let i = 0;
+                    element.innerHTML = '<span class="mock-cursor"></span>';
+
+                    function type() {
+                        if (i < text.length) {
+                            const char = text.charAt(i);
+                            if (char === '\n') {
+                                element.insertBefore(document.createElement('br'), element.lastElementChild);
+                            } else {
+                                const span = document.createElement('span');
+                                span.textContent = char;
+                                element.insertBefore(span, element.lastElementChild);
+                            }
+                            i++;
+                            setTimeout(type, speed);
+                        } else {
+                            const cursor = element.querySelector('.mock-cursor');
+                            if (cursor) cursor.remove();
+                            resolve();
+                        }
+                    }
+                    type();
+                });
+            }
+
+            // Function to trigger mock generation
+            async function triggerMockGeneration() {
+                if (isMockTyping) return;
+                isMockTyping = true;
+
+                // Disable button during animation
+                mockGenBtn.disabled = true;
+                mockGenBtn.style.opacity = "0.8";
+
+                // Get current preset
+                const preset = mockPresets[presetIndex];
+
+                // Update input text
+                mockInput.textContent = preset.topic;
+
+                // Reset output container and show loader spinner
+                mockOutput.innerHTML = `<span style="color: var(--primary);">🔮 AI 正在进行深度思考排版中...</span>`;
+
+                // Artifical thinking delay
+                await new Promise(resolve => setTimeout(resolve, 1500));
+
+                // Start typing the mock text
+                await typeWriterEffect(mockOutput, preset.result, 8);
+
+                // Re-enable button
+                mockGenBtn.disabled = false;
+                mockGenBtn.style.opacity = "1";
+                isMockTyping = false;
+
+                // Increment to next preset
+                presetIndex = (presetIndex + 1) % mockPresets.length;
+            }
+
+            // Bind click trigger
+            mockGenBtn.addEventListener('click', triggerMockGeneration);
+
+            // Trigger first auto generation demonstration 500ms after load to wow the user
+            setTimeout(triggerMockGeneration, 500);
+
+            // C. HEADER SHADOW ON SCROLL
+            window.addEventListener('scroll', () => {
+                const navbar = document.querySelector('.navbar');
+                if (window.scrollY > 20) {
+                    navbar.style.boxShadow = "0 10px 30px rgba(15, 23, 42, 0.08)";
+                    navbar.style.height = "70px";
+                } else {
+                    navbar.style.boxShadow = "var(--shadow-nav)";
+                    navbar.style.height = "76px";
+                }
+            });
+
+            // D. PRIMARY ACTION BUTTON HOVER ROTATION EFFECT
+            const primaryBtn = document.querySelector('.btn-primary');
+            const arrowIcon = document.querySelector('.arrow-icon');
+            if (primaryBtn && arrowIcon) {
+                primaryBtn.addEventListener('mouseenter', () => {
+                    arrowIcon.style.transform = "translateX(4px)";
+                });
+                primaryBtn.addEventListener('mouseleave', () => {
+                    arrowIcon.style.transform = "translateX(0)";
+                });
+            }
+
+            // ==========================================================================
+            // E. INTERACTIVE PLAYGROUND LOGIC
+            // ==========================================================================
+            const demoThemeInput = document.getElementById('demoThemeInput');
+            const demoCharCount = document.getElementById('demoCharCount');
+            const demoGenerateBtn = document.getElementById('demoGenerateBtn');
+            const demoClearBtn = document.getElementById('demoClearBtn');
+            const demoEmptyState = document.getElementById('demoEmptyState');
+            const demoLoadingState = document.getElementById('demoLoadingState');
+            const demoResultContent = document.getElementById('demoResultContent');
+            const demoToolbar = document.getElementById('demoToolbar');
+            const demoCopyBtn = document.getElementById('demoCopyBtn');
+            const demoStatusBadge = document.getElementById('demoStatusBadge');
+
+            // Quick warning toast creation helper
+            function showDemoToast(message, isSuccess = false) {
+                // Remove existing toast if any
+                const existingToast = document.getElementById('demoToast');
+                if (existingToast) existingToast.remove();
+
+                const toastDiv = document.createElement('div');
+                toastDiv.id = 'demoToast';
+                toastDiv.className = 'demo-toast' + (isSuccess ? ' demo-toast-success' : '');
+                toastDiv.innerHTML = `<span class="emoji">${isSuccess ? '✓' : '⚠️'}</span> <span>${message}</span>`;
+                document.body.appendChild(toastDiv);
+
+                // Trigger reflow
+                toastDiv.offsetHeight;
+                toastDiv.classList.add('show');
+
+                setTimeout(() => {
+                    toastDiv.classList.remove('show');
+                    setTimeout(() => toastDiv.remove(), 300);
+                }, 2500);
+            }
+
+            // Textarea input char counter
+            if (demoThemeInput && demoCharCount) {
+                demoThemeInput.addEventListener('input', () => {
+                    demoCharCount.textContent = demoThemeInput.value.length;
+                });
+            }
+
+            // Copy results button logic
+            let demoGeneratedText = '';
+            if (demoCopyBtn) {
+                demoCopyBtn.addEventListener('click', async () => {
+                    if (!demoGeneratedText) return;
+                    try {
+                        await navigator.clipboard.writeText(demoGeneratedText);
+                        showDemoCopySuccess();
+                    } catch (err) {
+                        // Fallback
+                        const tempText = document.createElement('textarea');
+                        tempText.value = demoGeneratedText;
+                        document.body.appendChild(tempText);
+                        tempText.select();
+                        document.execCommand('copy');
+                        document.body.removeChild(tempText);
+                        showDemoCopySuccess();
+                    }
+                });
+            }
+
+            function showDemoCopySuccess() {
+                showDemoToast("文案结果已成功复制到剪贴板！", true);
+                const originalHTML = demoCopyBtn.innerHTML;
+                demoCopyBtn.innerHTML = `<span>✓ 复制成功!</span>`;
+                demoCopyBtn.style.background = "linear-gradient(135deg, #10b981 0%, #059669 100%)";
+                demoCopyBtn.style.color = "white";
+                demoCopyBtn.style.borderColor = "transparent";
+
+                setTimeout(() => {
+                    demoCopyBtn.innerHTML = originalHTML;
+                    demoCopyBtn.style.background = "";
+                    demoCopyBtn.style.color = "";
+                    demoCopyBtn.style.borderColor = "";
+                }, 2000);
+            }
+
+            // Generation Templates
+            const demoTemplates = {
+                xiaohongshu: `🔥【听我劝！买前必看！{{topic}}真香爆表了！】\n\n姐妹们！真的大写的一个服气😭！之前为同类产品交了多少智商税，直到入手了【{{topic}}】！\n\n✨ 简直就是我的本命好物：\n• 亮点①：颜值逆天，拿到手就质感十足，超级百搭！\n• 亮点②：实用性能打，精准直击核心痛点，省心提效 80%！\n• 亮点③：平价天花板，性价比直接拉满，买它绝不踩雷！\n\n后悔没有早点发现！姐妹们闭眼冲，听我的，囤它就完事了！👇\n\n#{{topic}} #小红书爆款 #宝藏好物推荐 #日常分享 #提升幸福感`,
+                wechat: `💡【深度分析：关于 {{topic}} 的底层逻辑与避坑指南】\n\n在这个追求效率的时代，我们经常面临许多消费选择。今天，我们就来深度扒一扒最近讨论度居高不下的【{{topic}}】。\n\n📌 一、为什么它能成为行业爆款？\n【{{topic}}】在产品构思之初，就完美融合了人性化体验与高效的运作逻辑，从根本上重塑了用户的工作/生活流程。\n\n📌 二、常见选购误区与防坑技巧：\n1. 盲目跟风买便宜山寨，忽略核心安全与寿命保修；\n2. 忽视配套生态的使用体验，限制了原有性能的发挥。\n\n📌 三、如何最大化发挥其效能？\n建议结合科学的日常维护计划，在合适的场景中深度释放其提效潜力。\n\n如果你觉得本期科普对你有启发，欢迎点赞、在看并转发给纠结的朋友！\n\n#{{topic}} #硬核科普 #干货分享 #理性消费 #自媒体指南`,
+                video: `🎬【短视频爆款脚本 | {{topic}} 痛点爆款直击】\n\n📌 [视频配置]\n• 时长：30-40秒\n• BGM：强节奏感动感电音\n\n🎥 [分镜动作与台词脚本]\n\n▶️ 00:00 - 00:05 【黄金前3秒切入】\n• 画面：演员面带愁容，烦躁地拍打桌面，表情抓狂。\n• 旁白（大声高亢）："救命！你还在被传统的低效琐事折磨吗？为什么别人都搞定了你还在加班？"\n\n▶️ 00:05 - 00:15 【神器登场·反转特写】\n• 画面：演员突然眼神发亮，酷炫切入【{{topic}}】特写，伴随震撼音效。\n• 旁白（神秘且激动）："别慌！用它！自媒体人新宠【{{topic}}】来了！这简直就是开挂级别的提效！"\n\n▶️ 00:15 - 00:30 【核心演示·功能展开】\n• 画面：快剪动作！展示使用【{{topic}}】后的飞速变化，演员露出放松自信的笑容。\n• 旁白（语速加快、疯狂安利）："你看！以前需要折腾大半天的杂事，现在用它3秒一键搞定！更稳定、更智能，提效80%真的不是吹的！"\n\n▶️ 00:30 - 00:40 【强力号召·行动转化】\n• 画面：演员将手指向屏幕下方，做出点击引导动作。\n• 旁白（诚恳热情）："现在点击视频左下角链接，限时特惠体验！早买早享受，别等恢复原价才拍大腿！"\n\n#{{topic}} #短视频脚本 #效率提效 #好物推荐 #自媒体运营`
+            };
+
+            // Stream typewriter effect
+            function demoTypewriter(element, text, speed = 8) {
+                return new Promise((resolve) => {
+                    let i = 0;
+                    element.innerHTML = '<span class="mock-cursor"></span>';
+
+                    function type() {
+                        if (i < text.length) {
+                            const char = text.charAt(i);
+                            if (char === '\n') {
+                                element.insertBefore(document.createElement('br'), element.lastElementChild);
+                            } else {
+                                const span = document.createElement('span');
+                                span.textContent = char;
+                                element.insertBefore(span, element.lastElementChild);
+                            }
+                            i++;
+                            const container = element.parentElement;
+                            container.scrollTop = container.scrollHeight;
+                            setTimeout(type, speed);
+                        } else {
+                            const cursor = element.querySelector('.mock-cursor');
+                            if (cursor) cursor.remove();
+                            resolve();
+                        }
+                    }
+                    type();
+                });
+            }
+
+            // Click Generate Button
+            let demoIsGenerating = false;
+            if (demoGenerateBtn) {
+                demoGenerateBtn.addEventListener('click', async () => {
+                    if (demoIsGenerating) return;
+
+                    const topic = demoThemeInput.value.trim();
+                    if (!topic) {
+                        showDemoToast("请先输入主题！");
+                        demoThemeInput.focus();
+                        return;
+                    }
+
+                    // Get selected style
+                    const selectedRadio = document.querySelector('input[name="demoStyle"]:checked');
+                    const selectedStyle = selectedRadio ? selectedRadio.value : 'xiaohongshu';
+
+                    // Set generating state
+                    demoIsGenerating = true;
+                    demoGenerateBtn.disabled = true;
+                    demoGenerateBtn.style.opacity = "0.7";
+
+                    // Show spinner / loading text on button
+                    const originalBtnHTML = demoGenerateBtn.innerHTML;
+                    demoGenerateBtn.innerHTML = `<span>🔮 正在智能生成中...</span>`;
+
+                    // Hide elements & Show loading indicator
+                    demoEmptyState.style.display = "none";
+                    demoResultContent.style.display = "none";
+                    demoToolbar.style.display = "none";
+                    demoStatusBadge.style.display = "none";
+                    demoLoadingState.style.display = "flex";
+
+                    // Simulated thinking wait
+                    await new Promise(resolve => setTimeout(resolve, 1500));
+
+                    // Show content pane
+                    demoLoadingState.style.display = "none";
+                    demoResultContent.style.display = "block";
+                    demoStatusBadge.style.display = "inline-block";
+
+                    // Retrieve and compile template
+                    const rawTemplate = demoTemplates[selectedStyle];
+                    demoGeneratedText = rawTemplate.replace(/\{\{topic\}\}/g, topic);
+
+                    // Execute typewriter
+                    await demoTypewriter(demoResultContent, demoGeneratedText, 6);
+
+                    // Show copy toolbar
+                    demoToolbar.style.display = "flex";
+
+                    // Finalize state
+                    demoGenerateBtn.disabled = false;
+                    demoGenerateBtn.style.opacity = "";
+                    demoGenerateBtn.innerHTML = originalBtnHTML;
+                    demoIsGenerating = false;
+
+                    showDemoToast("爆款文案生成成功！可以在右下角一键复制", true);
+                });
+            }
+
+            // Click Clear Button
+            if (demoClearBtn) {
+                demoClearBtn.addEventListener('click', () => {
+                    if (demoIsGenerating) return;
+                    demoThemeInput.value = '';
+                    if (demoCharCount) demoCharCount.textContent = '0';
+                    demoGeneratedText = '';
+                    demoResultContent.innerHTML = '';
+
+                    demoResultContent.style.display = "none";
+                    demoToolbar.style.display = "none";
+                    demoStatusBadge.style.display = "none";
+                    demoLoadingState.style.display = "none";
+                    demoEmptyState.style.display = "flex";
+
+                    showDemoToast("已成功清空输入与生成结果", true);
+                });
+            }
+        });
+    </script>
+</body>
+
+</html>
